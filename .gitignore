@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Model artifacts
+*.pkl
+models/
+
+# Generated submissions
+submission.csv
+scripts/submission.csv
+
+# Local/private files
+username.txt
+
+# OS/editor
+.DS_Store
+.idea/

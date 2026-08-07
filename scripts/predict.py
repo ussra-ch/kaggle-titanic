@@ -1,0 +1,23 @@
+import pandas as pd
+import joblib
+
+from preprocess import prepare_train_test
+
+
+train = pd.read_csv("../data/train.csv")
+test = pd.read_csv("../data/test.csv")
+
+X, y, X_test, test_ids = prepare_train_test(train, test)
+
+model = joblib.load("./titanic_model.pkl")
+
+predictions = model.predict(X_test)
+
+submission = pd.DataFrame({
+    "PassengerId": test_ids,
+    "Survived": predictions
+})
+
+submission.to_csv("submission.csv", index=False)
+
+print("submission.csv created successfully.")
