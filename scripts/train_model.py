@@ -7,7 +7,9 @@ from sklearn.model_selection import cross_val_score
 from preprocess import prepare_train_test
 import joblib
 from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
-from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
 
 
 train = pd.read_csv("../data/train.csv")
@@ -42,6 +44,7 @@ X_train, X_val, y_train, y_val = train_test_split(
 #     scores = cross_val_score(model, X, y, cv=5, scoring="accuracy")
 #     print(name, scores.mean(), scores)
 #     # accuracy = accuracy_score(y_val, val_predictions)
+
 
 model = GradientBoostingClassifier(
     n_estimators=140,

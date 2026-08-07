@@ -9,6 +9,19 @@ def create_features(df):
     df["FamilySize"] = df["SibSp"] + df["Parch"] + 1
     df["IsAlone"] = (df["FamilySize"] == 1).astype(int)
     df["TicketGroupSize"] = df.groupby("Ticket")["Ticket"].transform("count")
+    df["Title"] = df["Name"].str.extract(r" ([A-Za-z]+)\.", expand=False)
+
+    df["Title"] = df["Title"].replace(
+        ["Lady", "Countess", "Capt", "Col", "Don", "Dr", "Major",
+        "Rev", "Sir", "Jonkheer", "Dona"],
+        "Rare"
+    )
+
+    df["Title"] = df["Title"].replace({
+        "Mlle": "Miss",
+        "Ms": "Miss",
+        "Mme": "Mrs"
+    })
 
     return df
 
@@ -23,12 +36,12 @@ def encode_features(df):
         "male": 0,
         "female": 1
     })
-    df = pd.get_dummies(df, columns=["Embarked"], drop_first=True)
+    df = pd.get_dummies(df, columns=["Embarked", "Title"], drop_first=True)
 
     return df
 
 def drop_unused_columns(df):
-    columns_to_drop = ["Name", "Ticket", "Cabin"]
+    columns_to_drop = ["Name", "Ticket", "Cabin", "TicketGroupSize"]
     df = df.drop(columns=columns_to_drop)
     return df
 
