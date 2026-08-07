@@ -22,7 +22,11 @@ def encode_features(df):
         "male": 0,
         "female": 1
     })
-    df["SexPclass"] = df["Sex"] * df["Pclass"]
+    df["IsMother"] = (
+        (df["Sex"] == 1) &
+        (df["Parch"] > 0) &
+        (df["Age"] > 18)
+    ).astype(int)
     df = pd.get_dummies(df, columns=["Embarked"], drop_first=True)
 
     return df
