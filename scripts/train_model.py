@@ -23,37 +23,38 @@ X_train, X_val, y_train, y_val = train_test_split(
     stratify=y
 )
 
-models = {
-    "Logistic Regression": LogisticRegression(max_iter=1000),
-    "Random Forest": RandomForestClassifier(
-        n_estimators=200,
-        max_depth=5,
-        random_state=42
-    ),
-    "Gradient Boosting": GradientBoostingClassifier(
-        n_estimators=100,
-        learning_rate=0.05,
-        max_depth=3,
-        random_state=42
-    )
-}
+# models = {
+#     "Logistic Regression": LogisticRegression(max_iter=1000),
+#     "Random Forest": RandomForestClassifier(
+#         n_estimators=200,
+#         max_depth=5,
+#         random_state=42
+#     ),
+#     "Gradient Boosting": GradientBoostingClassifier(
+#         n_estimators=100,
+#         learning_rate=0.05,
+#         max_depth=3,
+#         random_state=42
+#     )
+# }
 
-for name, model in models.items():
-    scores = cross_val_score(model, X, y, cv=5, scoring="accuracy")
-    print(name, scores.mean(), scores)
-    # accuracy = accuracy_score(y_val, val_predictions)
+# for name, model in models.items():
+#     scores = cross_val_score(model, X, y, cv=5, scoring="accuracy")
+#     print(name, scores.mean(), scores)
+#     # accuracy = accuracy_score(y_val, val_predictions)
 
-# model = GradientBoostingClassifier(
-#     n_estimators=100,
-#     learning_rate=0.05,
-#     max_depth=3,
-#     random_state=42
-# )
-# model.fit(X_train, y_train)
-# val_predictions = model.predict(X_val)
-# accuracy = accuracy_score(y_val, val_predictions)
+model = GradientBoostingClassifier(
+    n_estimators=140,
+    learning_rate=0.05,
+    max_depth=2,
+    subsample=0.8,
+    random_state=42
+)
+model.fit(X_train, y_train)
+val_predictions = model.predict(X_val)
+accuracy = accuracy_score(y_val, val_predictions)
 
-# print("Validation accuracy:", accuracy)
+print("Validation accuracy:", accuracy)
 # print("Cross-validation scores:", scores)
 # print("Mean CV accuracy:", scores.mean())
 
