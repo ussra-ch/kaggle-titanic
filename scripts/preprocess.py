@@ -36,6 +36,7 @@ def drop_unused_columns(df):
     df = df.drop(columns=columns_to_drop)
     return df
 
+
 def preprocess_data(df):
     df = create_features(df)
     df = fill_missing_values(df)

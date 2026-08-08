@@ -11,7 +11,8 @@ X, y, X_test, test_ids = prepare_train_test(train, test)
 
 model = joblib.load("./titanic_model.pkl")
 
-predictions = model.predict(X_test)
+survival_probabilities = model.predict_proba(X_test)[:, 1]
+predictions = (survival_probabilities >= 0.52).astype(int)
 
 submission = pd.DataFrame({
     "PassengerId": test_ids,

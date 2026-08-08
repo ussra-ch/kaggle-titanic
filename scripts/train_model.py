@@ -48,8 +48,8 @@ X_train, X_val, y_train, y_val = train_test_split(
 
 model = GradientBoostingClassifier(
     n_estimators=140,
-    learning_rate=0.05,
-    max_depth=2,
+    learning_rate=0.04,
+    max_depth=3,
     subsample=0.8,
     random_state=42
 )
