@@ -19,6 +19,6 @@ submission = pd.DataFrame({
     "Survived": predictions
 })
 
-submission.to_csv("submission.csv", index=False)
+submission.to_csv("../submission.csv", index=False)
 
 print("submission.csv created successfully.")

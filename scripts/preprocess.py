@@ -4,7 +4,6 @@ import pandas as pd
 
 data = pd.read_csv("../data/train.csv")
 
-print(data.head)
 def create_features(df):
     df["FamilySize"] = df["SibSp"] + df["Parch"] + 1
     df["IsAlone"] = (df["FamilySize"] == 1).astype(int)
