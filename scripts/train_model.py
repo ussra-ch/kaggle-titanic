@@ -19,29 +19,7 @@ X_train, X_val, y_train, y_val = train_test_split(
     random_state=42,
     stratify=y
 )
-print("used columns are :", X_train.columns)
-
-# models = {
-#     "Logistic Regression": LogisticRegression(max_iter=1000),
-#     "Random Forest": RandomForestClassifier(
-#         n_estimators=200,
-#         max_depth=5,
-#         random_state=42
-#     ),
-#     "Gradient Boosting": GradientBoostingClassifier(
-#         n_estimators=100,
-#         learning_rate=0.05,
-#         max_depth=3,
-#         random_state=42
-#     )
-# }
-
-# for name, model in models.items():
-#     scores = cross_val_score(model, X, y, cv=5, scoring="accuracy")
-#     print(name, scores.mean(), scores)
-#     # accuracy = accuracy_score(y_val, val_predictions)
-
-
+# print("used columns are :", X_train.columns)
 model = GradientBoostingClassifier(
     n_estimators=140,
     learning_rate=0.04,
@@ -58,11 +36,6 @@ scores = cross_val_score(
     cv=5,
     scoring="accuracy"
 )
-accuracy = accuracy_score(y_val, val_predictions)
-
-print("Validation accuracy:", accuracy)
-print("Cross-validation scores:", scores)
-print("Mean CV accuracy:", scores.mean())
 
 model.fit(X, y)
 joblib.dump(model, "./titanic_model.pkl")

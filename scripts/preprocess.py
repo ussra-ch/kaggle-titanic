@@ -6,10 +6,7 @@ data = pd.read_csv("../data/train.csv")
 
 def create_features(df):
     df["FamilySize"] = df["SibSp"] + df["Parch"] + 1
-    # df["IsAlone"] = (df["FamilySize"] == 1).astype(int)
-    df["TicketGroupSize"] = df.groupby("Ticket")["Ticket"].transform("count")
-    # df["IsAlone"] =  df[["FamilySize", "TicketGroupSize"]].max(axis=1)
-    # df["IsAlone"] =  df.groupby("Ticket")["Ticket"].transform("count")
+    # df["TicketGroupSize"] = df.groupby("Ticket")["Ticket"].transform("count")
     return df
 
 def fill_missing_values(df):
@@ -33,7 +30,7 @@ def encode_features(df):
     return df
 
 def drop_unused_columns(df):
-    columns_to_drop = ["Name", "Ticket", "Cabin", "TicketGroupSize"]
+    columns_to_drop = ["Name", "Ticket", "Cabin"]
     df = df.drop(columns=columns_to_drop)
     return df
 
