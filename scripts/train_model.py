@@ -29,13 +29,5 @@ model = GradientBoostingClassifier(
 )
 model.fit(X_train, y_train)
 val_predictions = model.predict(X_val)
-scores = cross_val_score(
-    model,
-    X,
-    y,
-    cv=5,
-    scoring="accuracy"
-)
-
 model.fit(X, y)
 joblib.dump(model, "./titanic_model.pkl")
