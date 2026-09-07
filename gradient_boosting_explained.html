@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gradient Boosting, One Tree at a Time</title>
+  <style>
+    :root { --ink:#172033; --muted:#667085; --paper:#f7f5ef; --card:#fff; --blue:#3157d5; --green:#16856a; --line:#e5e2d9; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif; }
+    main { width:min(980px,92vw); margin:0 auto; padding:56px 0 72px; }
+    h1 { max-width:760px; margin:0; font-size:clamp(2.2rem,6vw,4.8rem); line-height:1.02; letter-spacing:-.055em; }
+    h2 { margin:0 0 10px; font-size:1.45rem; }
+    p { margin:8px 0; }
+    .lead { max-width:720px; margin:22px 0 34px; color:var(--muted); font-size:1.15rem; }
+    .formula { padding:26px; border:1px solid var(--line); border-radius:18px; background:var(--card); text-align:center; font:clamp(1.15rem,3vw,1.75rem)/1.4 Georgia,serif; box-shadow:0 10px 30px #1720330c; }
+    .legend, .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:18px; }
+    .item, section { padding:22px; border:1px solid var(--line); border-radius:16px; background:var(--card); }
+    .symbol { color:var(--blue); font:700 1.1rem ui-monospace,SFMono-Regular,monospace; }
+    section { margin-top:18px; }
+    code { padding:.1em .35em; border-radius:5px; background:#eef1fa; }
+    .passenger { display:flex; flex-wrap:wrap; gap:8px; padding:14px 0 4px; }
+    .pill { padding:6px 10px; border-radius:999px; background:#f0eee7; font-size:.9rem; }
+    .stepper { margin-top:20px; }
+    .controls { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+    button { border:0; border-radius:10px; padding:10px 16px; color:#fff; background:var(--blue); font-weight:700; cursor:pointer; }
+    button:disabled { opacity:.35; cursor:not-allowed; }
+    .counter { color:var(--muted); }
+    .calculation { min-height:155px; padding:20px; border-radius:13px; background:#172033; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,monospace; overflow:auto; }
+    .calculation strong { color:#79e1c2; }
+    table { width:100%; border-collapse:collapse; margin-top:12px; font-variant-numeric:tabular-nums; }
+    th,td { padding:11px 9px; border-bottom:1px solid var(--line); text-align:right; }
+    th:first-child,td:first-child { text-align:left; }
+    tr.active { background:#edf2ff; }
+    .note { margin-top:20px; padding:16px 18px; border-left:4px solid var(--green); background:#eaf8f3; }
+    @media (max-width:650px) { .legend,.grid { grid-template-columns:1fr; } main { padding-top:32px; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Gradient Boosting,<br>one correction at a time.</h1>
+  <p class="lead">A numeric, simplified example of how 140 small decision trees combine to predict whether a Titanic passenger survived.</p>
+
+  <div class="formula">F<sub>M</sub>(x) = F<sub>0</sub>(x) + η &sum;<sub>m=1</sub><sup>M</sup> h<sub>m</sub>(x)</div>
+  <div class="legend">
+    <div class="item"><span class="symbol">x</span><br>The passenger's feature values.</div>
+    <div class="item"><span class="symbol">F₀(x)</span><br>The model's initial score before any tree.</div>
+    <div class="item"><span class="symbol">hₘ(x)</span><br>The correction suggested by tree number <em>m</em>.</div>
+    <div class="item"><span class="symbol">η = 0.04</span><br>The learning rate: only 4% of each correction is added.</div>
+    <div class="item"><span class="symbol">M = 140</span><br>The total number of trees, from <code>n_estimators=140</code>.</div>
+    <div class="item"><span class="symbol">Fₘ(x)</span><br>The accumulated score after tree <em>m</em>.</div>
+  </div>
+
+  <section>
+    <h2>Our example passenger</h2>
+    <p>Imagine these processed features are passed to the model:</p>
+    <div class="passenger">
+      <span class="pill">Sex = female</span><span class="pill">Age = 28</span><span class="pill">Fare = 50</span><span class="pill">Class = 1</span><span class="pill">Family size = 2</span>
+    </div>
+  </section>
+
+  <section class="stepper">
+    <h2>Watch the score change</h2>
+    <p>This illustrative run shows five trees. The real model repeats the same update through tree 140.</p>
+    <div class="controls">
+      <button id="next">Add next tree</button>
+      <button id="reset">Reset</button>
+      <span class="counter" id="counter"></span>
+    </div>
+    <div class="calculation" id="calculation"></div>
+    <table>
+      <thead><tr><th>Stage</th><th>Tree output hₘ(x)</th><th>Added: 0.04 × hₘ(x)</th><th>New score Fₘ(x)</th><th>Survival probability</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+
+  <div class="grid">
+    <section>
+      <h2>How each tree learns</h2>
+      <p>The model compares its current predictions with the real labels in <code>y</code>. The next tree is trained to reduce the current errors—not to start over.</p>
+    </section>
+    <section>
+      <h2>Score → probability</h2>
+      <p>For binary classification, scikit-learn converts the final score using the sigmoid function: <code>p = 1 / (1 + e⁻ᶠ)</code>.</p>
+    </section>
+  </div>
+
+  <div class="note"><strong>Important:</strong> The tree outputs below are invented to explain the arithmetic. Real values are learned from all training passengers and will be different.</div>
+</main>
+<script>
+  const start = -0.405; // log-odds for an illustrative 40% initial probability
+  const corrections = [1.20, 0.80, -0.25, 0.60, 0.35];
+  const eta = 0.04;
+  let stage = 0;
+  const probability = score => 1 / (1 + Math.exp(-score));
+  const scoreAt = n => corrections.slice(0,n).reduce((s,h) => s + eta*h, start);
+
+  function render() {
+    const score = scoreAt(stage);
+    document.querySelector('#counter').textContent = `Tree ${stage} of 140`;
+    document.querySelector('#next').disabled = stage === corrections.length;
+    document.querySelector('#calculation').innerHTML = stage === 0
+      ? `Start: F₀(x) = <strong>${start.toFixed(3)}</strong><br>Probability = sigmoid(${start.toFixed(3)}) = <strong>${(probability(start)*100).toFixed(1)}%</strong>`
+      : `Tree ${stage} suggests h${stage}(x) = ${corrections[stage-1].toFixed(2)}<br>F${stage}(x) = F${stage-1}(x) + 0.04 × h${stage}(x)<br>F${stage}(x) = ${scoreAt(stage-1).toFixed(3)} + ${(eta*corrections[stage-1]).toFixed(3)} = <strong>${score.toFixed(3)}</strong><br>Probability = <strong>${(probability(score)*100).toFixed(1)}%</strong>`;
+
+    const all = [{label:'Initial',h:'—',added:'—',score:start}];
+    corrections.forEach((h,i) => all.push({label:`Tree ${i+1}`,h:h.toFixed(2),added:(eta*h).toFixed(3),score:scoreAt(i+1)}));
+    document.querySelector('#rows').innerHTML = all.map((r,i) =>
+      `<tr class="${i===stage?'active':''}" style="${i>stage?'opacity:.25':''}"><td>${r.label}</td><td>${r.h}</td><td>${r.added}</td><td>${r.score.toFixed(3)}</td><td>${(probability(r.score)*100).toFixed(1)}%</td></tr>`
+    ).join('');
+  }
+  document.querySelector('#next').addEventListener('click', () => { if(stage<corrections.length) stage++; render(); });
+  document.querySelector('#reset').addEventListener('click', () => { stage=0; render(); });
+  render();
+</script>
+</body>
+</html>
