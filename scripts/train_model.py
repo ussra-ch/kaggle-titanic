@@ -1,19 +1,14 @@
 import pandas as pd
-
 from sklearn.model_selection import train_test_split
-# from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score
 from sklearn.model_selection import cross_val_score
 from preprocess import prepare_train_test
 import joblib
-from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.svm import SVC
-
+from sklearn.ensemble import GradientBoostingClassifier
 
 train = pd.read_csv("../data/train.csv")
 test = pd.read_csv("../data/test.csv")
+
 
 X, y, X_test, test_ids = prepare_train_test(train, test)
 
@@ -24,6 +19,7 @@ X_train, X_val, y_train, y_val = train_test_split(
     random_state=42,
     stratify=y
 )
+print("used columns are :", X_train.columns)
 
 # models = {
 #     "Logistic Regression": LogisticRegression(max_iter=1000),
